@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reporte Trimestral - Escuelita Bíblica</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* Estilos específicos para esta página de Gráficos */
+        .chart-card { height: 100%; padding: 2rem; background: white; border-radius: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); border: 1px solid #f0f1f3; transition: all 0.3s ease; }
+        .chart-card:hover { box-shadow: 0 8px 24px rgba(0,0,0,0.12); transform: translateY(-2px); }
+        .chart-card h3 { color: #1f2937; font-weight: 700; margin-bottom: 1.5rem; font-size: 1.1rem; }
+        .chart-container { position: relative; height: 350px; width: 100%; }
+        .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 28px; margin-bottom: 3.5rem; }
+        
+        /* Ajustes para la tabla de historial */
+        .filled-row { background-color: #fff; }
+        .empty-row { color: #cbd5e1; background-color: #fcfcfc; }
+        .total-row { font-weight: bold; background: linear-gradient(90deg, #f3e8ff 0%, #ede9fe 100%) !important; color: #7c3aed; }
+        
+        /* Botón de regreso */
+        .btn-back { background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%); color: white; text-decoration: none; padding: 12px 24px; border-radius: 10px; display: inline-flex; align-items: center; gap: 8px; font-weight: 600; transition: all 0.3s; box-shadow: 0 4px 15px rgba(124, 58, 237, 0.3); }
+        .btn-back:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(124, 58, 237, 0.4); }
+
+        /* Panel de datos */
+        .data-panel { background: white; border-radius: 16px; padding: 2rem; box-shadow: 0 2px 8px rgba(0,0,0,0.06); border: 1px solid #f0f1f3; margin-bottom: 2.5rem; }
+        .class-selector-area { margin-bottom: 2rem; }
+        .class-selector-area label { display: block; margin-bottom: 8px; font-weight: 700; color: var(--text-main); font-size: 0.95rem; }
+        .class-selector-area select { width: 100%; padding: 12px 14px; border-radius: 10px; border: 2px solid #e5e7eb; font-size: 1rem; font-weight: 500; transition: all 0.2s; font-family: 'Inter'; }
+        .class-selector-area select:focus { border-color: #7c3aed; box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.1); outline: none; }
+        
+        .grid-inputs { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; margin-bottom: 20px; }
+        .input-group { display: flex; flex-direction: column; }
+        .input-group label { font-size: 0.8rem; font-weight: 700; color: var(--text-light); margin-bottom: 6px; }
+        .input-group input, .input-group select { padding: 11px 12px; border-radius: 8px; border: 1px solid #e5e7eb; font-size: 0.9rem; transition: all 0.2s; font-family: 'Inter'; }
+        .input-group input:focus, .input-group select:focus { border-color: #7c3aed; box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.1); outline: none; }
+        
+        #general-msg { text-align: center; color: #64748b; margin-top: 1.5rem; background: linear-gradient(135deg, #f3e8ff 0%, #faf8ff 100%); padding: 1rem; border-radius: 10px; border: 1px solid #e9d5ff; font-weight: 500; }
+
+        /* Tabla */
+        .history-table { overflow-x: auto; margin-top: 1.5rem; }
+        .history-table table { width: 100%; border-collapse: collapse; }
+        .history-table thead tr { background: #f9fafb; border-bottom: 2px solid #e5e7eb; }
+        .history-table th { padding: 14px; text-align: left; font-weight: 700; color: var(--text-main); font-size: 0.9rem; }
+        .history-table td { padding: 12px 14px; border-bottom: 1px solid #f0f1f3; }
+        .history-table tbody tr { transition: all 0.2s; }
+        .history-table tbody tr:hover { background-color: #f9fafb; }
+        
+        .disabled-area { opacity: 0.5; pointer-events: none; filter: grayscale(0.8); }
+
+        /* Barra de rendimiento general */
+        .performance-card { margin-top: 1rem; background: linear-gradient(90deg,#ffffff,#fbfbff); border:1px solid #eef2ff; padding:12px; border-radius:10px; display:flex; align-items:center; gap:14px; justify-content:space-between; }
+        .perf-label { font-weight:700; color:#374151; }
+        .perf-bar-outer { flex:1; height:14px; background:#f3f4f6; border-radius:999px; margin:0 14px; overflow:hidden; border:1px solid #eef2ff; }
+        .perf-bar-inner { height:100%; width:0%; background: linear-gradient(90deg,#6ee7b7,#60a5fa); transition: width 0.6s ease; box-shadow: inset 0 -3px 8px rgba(0,0,0,0.05); }
+        .perf-text { min-width:110px; text-align:right; font-weight:700; color:#111827; }
+        .btn-card-full { background:transparent; border:none; color:#6b7280; cursor:pointer; font-size:1.05rem; padding:6px; border-radius:6px; }
+        .btn-card-full:hover { color:#111827; background:rgba(17,24,39,0.04); }
+
+        /* Fullscreen visual for a card when toggled */
+        .full-card-active { position:fixed !important; inset:10px !important; width:auto !important; height:auto !important; z-index:9999 !important; background: #fff; border-radius:12px !important; box-shadow: 0 20px 60px rgba(2,6,23,0.4) !important; padding:18px !important; overflow:auto !important; }
+        .full-card-close { position: absolute; top: 12px; right: 12px; background: #111827; color: #fff; border: none; padding: 8px 10px; border-radius: 8px; cursor: pointer; z-index:10000; }
+
+        /* Toast notification styles */
+        .toast-notification { position: fixed; bottom: 24px; right: 24px; background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; padding: 16px 24px; border-radius: 12px; box-shadow: 0 12px 40px rgba(16, 185, 129, 0.3); z-index: 10001; display: flex; align-items: center; gap: 12px; animation: slideInRight 0.35s ease-out, slideOutRight 0.3s ease-out 2.7s forwards; }
+        .toast-notification i { font-size: 1.3rem; }
+        .toast-notification span { font-weight: 700; font-size: 0.95rem; }
+        @keyframes slideInRight { from { transform: translateX(400px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        @keyframes slideOutRight { from { transform: translateX(0); opacity: 1; } to { transform: translateX(400px); opacity: 0; } }
+    </style>
+</head>
+<body>
+
+    <header class="main-header">
+        <div class="header-left">
+            <a href="index.html" class="btn-back"><i class="fa-solid fa-arrow-left"></i> Volver Semanal</a>
+        </div>
+        <div class="header-right">
+            <h1 style="font-size: 1.6rem; font-weight: 700; letter-spacing: -0.5px;">📊 Reporte Trimestral</h1>
+            <p style="font-size: 0.9rem; opacity: 0.95; margin-top: 2px;">13 semanas de seguimiento</p>
+            <div id="auth-area" style="display:flex;gap:12px;align-items:center; margin-left:18px;"></div>
+        </div>
+    </header>
+
+    <div class="main-container">
+        
+        <div class="data-panel">
+            <h2 class="section-title"><i class="fa-solid fa-sliders"></i> Panel de Datos</h2>
+            
+            <div class="class-selector-area">
+                <label><i class="fa-solid fa-layer-group"></i> Seleccionar Clase o Reporte General</label>
+                <select id="select-class" onchange="cargarDatosClase()"></select>
+            </div>
+
+            <div id="input-container">
+                <div class="grid-inputs">
+                    <div class="input-group">
+                        <label><i class="fa-solid fa-calendar-week"></i> Semana</label>
+                        <select id="select-week" style="width:100%;"></select>
+                    </div>
+                    <div class="input-group"><label><i class="fa-solid fa-users"></i> Asistencia</label><input type="number" id="in-asistencia"></div>
+                    <div class="input-group"><label><i class="fa-solid fa-dollar-sign"></i> Ofrenda ($)</label><input type="number" id="in-ofrenda"></div>
+                    <div class="input-group"><label><i class="fa-solid fa-book-open"></i> Estudio</label><input type="number" id="in-estudio"></div>
+                    <div class="input-group"><label><i class="fa-solid fa-ribbon"></i> Versículos</label><input type="number" id="in-versiculos"></div>
+                </div>
+                <button class="btn btn-green" style="width:100%; justify-content:center;" onclick="guardarDatos()"><i class="fa-solid fa-floppy-disk"></i> Guardar Datos Históricos</button>
+            </div>
+            
+            <div id="general-msg">
+                <i class="fa-solid fa-info-circle"></i> Estás viendo el <strong>Reporte General</strong>. Se suman automáticamente todas las clases.
+            </div>
+            <div id="general-performance" class="performance-card" style="display:none;">
+                <div class="perf-label"><i class="fa-solid fa-bolt"></i> Rendimiento General</div>
+                <div class="perf-bar-outer"><div id="perf-inner" class="perf-bar-inner" style="width:0%"></div></div>
+                <div class="perf-text" id="perf-text">0% completado</div>
+                <button class="btn-card-full" title="Pantalla completa" onclick="alternarPantallaCompletaElemento(document.getElementById('general-performance'))"><i class="fa-solid fa-expand"></i></button>
+            </div>
+        </div>
+
+        <h2 class="section-title"><i class="fa-solid fa-chart-line"></i> Tendencias: <span id="lbl-classname-chart" style="color: #6366f1;"></span></h2>
+        <div class="charts-grid">
+            <div class="chart-card"><h3><i class="fa-solid fa-users" style="color: #3b82f6; margin-right: 8px;"></i>Asistencia <button class="btn-card-full" title="Pantalla completa" onclick="abrirPantallaCompletaTarjeta(this)"><i class="fa-solid fa-expand"></i></button></h3><div class="chart-container"><canvas id="chart-attendance"></canvas></div></div>
+            <div class="chart-card"><h3><i class="fa-solid fa-dollar-sign" style="color: #10b981; margin-right: 8px;"></i>Ofrenda <button class="btn-card-full" title="Pantalla completa" onclick="abrirPantallaCompletaTarjeta(this)"><i class="fa-solid fa-expand"></i></button></h3><div class="chart-container"><canvas id="chart-offering"></canvas></div></div>
+            <div class="chart-card"><h3><i class="fa-solid fa-book-open" style="color: #f97316; margin-right: 8px;"></i>Estudio Diario <button class="btn-card-full" title="Pantalla completa" onclick="abrirPantallaCompletaTarjeta(this)"><i class="fa-solid fa-expand"></i></button></h3><div class="chart-container"><canvas id="chart-study"></canvas></div></div>
+            <div class="chart-card"><h3><i class="fa-solid fa-ribbon" style="color: #a855f7; margin-right: 8px;"></i>Versículos <button class="btn-card-full" title="Pantalla completa" onclick="abrirPantallaCompletaTarjeta(this)"><i class="fa-solid fa-expand"></i></button></h3><div class="chart-container"><canvas id="chart-verses"></canvas></div></div>
+        </div>
+
+        <div class="data-panel" style="margin-bottom: 3rem;">
+            <h3 style="margin-bottom:1.5rem; font-size: 1.1rem;"><i class="fa-solid fa-table"></i> Historial Detallado</h3>
+            <div class="history-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Semana</th><th>Asistencia</th><th>Ofrenda</th><th>Estudio</th><th>Versículos</th>
+                        </tr>
+                    </thead>
+                    <tbody id="history-body"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="ranking-section">
+            <h2 class="section-title"><i class="fa-solid fa-trophy" style="color:#f97316;"></i> Cuadro de Honor Trimestral</h2>
+            <div class="ranking-grid">
+                <div class="rank-box">
+                    <div class="rb-header">
+                        <div class="rb-icon bg-blue"><i class="fa-solid fa-users"></i></div>
+                        <div>
+                            <h4>Mayor Asistencia</h4>
+                            <span>Top 3 del trimestre</span>
+                        </div>
+                        <button class="btn-card-full" title="Pantalla completa" onclick="abrirPantallaCompletaTarjeta(this)"><i class="fa-solid fa-expand"></i></button>
+                    </div>
+                    <div id="rank-att"></div>
+                </div>
+                <div class="rank-box">
+                    <div class="rb-header">
+                        <div class="rb-icon bg-green"><i class="fa-solid fa-dollar-sign"></i></div>
+                        <div>
+                            <h4>Mayor Ofrenda</h4>
+                            <span>Top 3 del trimestre</span>
+                        </div>
+                        <button class="btn-card-full" title="Pantalla completa" onclick="abrirPantallaCompletaTarjeta(this)"><i class="fa-solid fa-expand"></i></button>
+                    </div>
+                    <div id="rank-off"></div>
+                </div>
+                <div class="rank-box">
+                    <div class="rb-header">
+                        <div class="rb-icon bg-orange"><i class="fa-solid fa-book-open"></i></div>
+                        <div>
+                            <h4>Mejor Estudio</h4>
+                            <span>Top 3 del trimestre</span>
+                        </div>
+                        <button class="btn-card-full" title="Pantalla completa" onclick="abrirPantallaCompletaTarjeta(this)"><i class="fa-solid fa-expand"></i></button>
+                    </div>
+                    <div id="rank-std"></div>
+                </div>
+                <div class="rank-box">
+                    <div class="rb-header">
+                        <div class="rb-icon bg-pink"><i class="fa-solid fa-ribbon"></i></div>
+                        <div>
+                            <h4>Más Versículos</h4>
+                            <span>Top 3 del trimestre</span>
+                        </div>
+                        <button class="btn-card-full" title="Pantalla completa" onclick="abrirPantallaCompletaTarjeta(this)"><i class="fa-solid fa-expand"></i></button>
+                    </div>
+                    <div id="rank-ver"></div>
+                </div>
+            </div>
+        </div>
+        
+
+    </div>
+
+    <script>
+        const SEMANAS_TOTALES = 13;
+        let listaClases = JSON.parse(localStorage.getItem('escuelita_classes')) || [
+            { id: 'c1', name: 'Clase Ejemplo 1' }, { id: 'c2', name: 'Clase Ejemplo 2' }
+        ];
+        let graficos = {};
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initFirebase();
+            inicializarApp();
+        });
+
+        function inicializarApp() {
+            poblarSelectoSemanas();
+            cargarSelectoClases();
+            cargarDatosClase();
+            actualizarRankings();
+        }
+
+        function poblarSelectoSemanas() {
+            const s = document.getElementById('select-week');
+            for(let i=1; i<=SEMANAS_TOTALES; i++) {
+                let opt = document.createElement('option');
+                opt.value = i; opt.innerText = "Semana " + i;
+                s.appendChild(opt);
+            }
+        }
+
+        function cargarSelectoClases() {
+            const s = document.getElementById('select-class');
+            s.innerHTML = '';
+            let optG = document.createElement('option');
+            optG.value = 'general'; optG.innerText = '📊 REPORTE GENERAL (TODAS)';
+            s.appendChild(optG);
+            
+            listaClases.forEach(c => {
+                let opt = document.createElement('option');
+                opt.value = c.id; opt.innerText = c.name;
+                s.appendChild(opt);
+            });
+        }
+
+        function obtenerDB() {
+            const almacenado = localStorage.getItem('escuelita_data_trimestral');
+            if(almacenado) return JSON.parse(almacenado);
+            
+            let bd = {};
+            listaClases.forEach(c => {
+                bd[c.id] = Array(SEMANAS_TOTALES).fill(null).map((_, i) => ({
+                    week: i+1, att:0, off:0, std:0, ver:0, filled:false
+                }));
+            });
+            return bd;
+        }
+
+        function cargarDatosClase() {
+            const id = document.getElementById('select-class').value;
+            const contenedor = document.getElementById('input-container');
+            const msg = document.getElementById('general-msg');
+            const lbl = document.getElementById('lbl-classname-chart');
+            
+            lbl.innerText = document.getElementById('select-class').options[document.getElementById('select-class').selectedIndex].text;
+
+            if(id === 'general') {
+                contenedor.classList.add('disabled-area');
+                msg.style.display = 'block';
+                const datos = calcularGeneral();
+                renderizarTabla(datos, true);
+                actualizarGraficos(datos);
+                actualizarRendimiento(datos);
+                document.getElementById('general-performance').style.display = 'flex';
+            } else {
+                contenedor.classList.remove('disabled-area');
+                msg.style.display = 'none';
+                const bd = obtenerDB();
+                if(!bd[id]) bd[id] = Array(SEMANAS_TOTALES).fill(null).map((_, i) => ({ week: i+1, att:0, off:0, std:0, ver:0, filled:false }));
+                
+                renderizarTabla(bd[id], false);
+                actualizarGraficos(bd[id]);
+                document.getElementById('general-performance').style.display = 'none';
+            }
+        }
+
+        function calcularGeneral() {
+            const bd = obtenerDB();
+            let totales = Array(SEMANAS_TOTALES).fill(null).map((_, i) => ({ week: i+1, att:0, off:0, std:0, ver:0, filled:false }));
+            
+            Object.keys(bd).forEach(claseId => {
+                bd[claseId].forEach((w, i) => {
+                    if(w.filled) {
+                        totales[i].att += w.att;
+                        totales[i].off += w.off;
+                        totales[i].std += w.std;
+                        totales[i].ver += w.ver;
+                        totales[i].filled = true;
+                    }
+                });
+            });
+            return totales;
+        }
+
+        function guardarDatos() {
+            const id = document.getElementById('select-class').value;
+            if(id === 'general') return;
+
+            const indiceW = parseInt(document.getElementById('select-week').value) - 1;
+            const bd = obtenerDB();
+            
+            if(!bd[id]) bd[id] = Array(SEMANAS_TOTALES).fill(null).map((_, i) => ({ week: i+1, att:0, off:0, std:0, ver:0, filled:false }));
+
+            bd[id][indiceW] = {
+                week: indiceW + 1,
+                att: parseInt(document.getElementById('in-asistencia').value) || 0,
+                off: parseFloat(document.getElementById('in-ofrenda').value) || 0,
+                std: parseInt(document.getElementById('in-estudio').value) || 0,
+                ver: parseInt(document.getElementById('in-versiculos').value) || 0,
+                filled: true
+            };
+
+            localStorage.setItem('escuelita_data_trimestral', JSON.stringify(bd));
+            if (window.currentUser && typeof saveTrimestralData === 'function') saveTrimestralData(window.currentUser.uid);
+            mostrarNotificacionExito('¡Datos guardados con éxito!');
+            cargarDatosClase();
+            actualizarRankings();
+        }
+
+        function mostrarNotificacionExito(mensaje) {
+            const tostada = document.createElement('div');
+            tostada.className = 'toast-notification';
+            tostada.innerHTML = `<i class="fa-solid fa-check-circle"></i><span>${mensaje}</span>`;
+            document.body.appendChild(tostada);
+            setTimeout(() => tostada.remove(), 3000);
+        }
+
+        function renderizarTabla(datos, esGeneral) {
+            const tbody = document.getElementById('history-body');
+            tbody.innerHTML = '';
+            datos.forEach(d => {
+                let tr = document.createElement('tr');
+                tr.className = esGeneral && d.filled ? 'total-row' : (d.filled ? 'filled-row' : 'empty-row');
+                tr.innerHTML = `<td style="padding:10px;">Semana ${d.week}</td><td>${d.filled?d.att:'-'}</td><td>${d.filled?'$'+d.off:'-'}</td><td>${d.filled?d.std:'-'}</td><td>${d.filled?d.ver:'-'}</td>`;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function actualizarGraficos(datos) {
+            const etiquetas = datos.map(d => `S${d.week}`);
+            crearGrafico('chart-attendance', etiquetas, datos.map(d=>d.filled?d.att:0), 'Asistencia', '#3b82f6', 'bar');
+            crearGrafico('chart-offering', etiquetas, datos.map(d=>d.filled?d.off:0), 'Ofrenda', '#22c55e', 'line');
+            crearGrafico('chart-study', etiquetas, datos.map(d=>d.filled?d.std:0), 'Estudio', '#f97316', 'bar');
+            crearGrafico('chart-verses', etiquetas, datos.map(d=>d.filled?d.ver:0), 'Versículos', '#a855f7', 'line');
+        }
+
+        function crearGrafico(id, etiquetas, datos, titulo, color, tipo) {
+            const ctx = document.getElementById(id).getContext('2d');
+            if(graficos[id]) graficos[id].destroy();
+            graficos[id] = new Chart(ctx, {
+                type: tipo,
+                data: {
+                    labels: etiquetas,
+                    datasets: [{
+                        label: titulo, data: datos, backgroundColor: color+'80', borderColor: color, borderWidth: 2, tension:0.4, fill:true
+                    }]
+                },
+                options: { responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{y:{beginAtZero:true}, x:{grid:{display:false}}} }
+            });
+        }
+
+        function actualizarRankings() {
+            const bd = obtenerDB();
+            let estadisticas = listaClases.map(c => {
+                let total = { name: c.name, att:0, off:0, std:0, ver:0 };
+                if(bd[c.id]) {
+                    bd[c.id].forEach(w => {
+                        if(w.filled) { total.att += w.att; total.off += w.off; total.std += w.std; total.ver += w.ver; }
+                    });
+                }
+                return total;
+            });
+
+            renderizarRanking('rank-att', [...estadisticas].sort((a,b)=>b.att-a.att), 'att');
+            renderizarRanking('rank-off', [...estadisticas].sort((a,b)=>b.off-a.off), 'off', '$');
+            renderizarRanking('rank-std', [...estadisticas].sort((a,b)=>b.std-a.std), 'std');
+            renderizarRanking('rank-ver', [...estadisticas].sort((a,b)=>b.ver-a.ver), 'ver');
+        }
+
+        function renderizarRanking(id, datos, clave, prefijo='') {
+            const el = document.getElementById(id);
+            el.innerHTML = '';
+            datos.slice(0,3).forEach((elemento, i) => {
+                let claseRenglon = i===0 ? 'r-pos-1' : (i===1 ? 'r-pos-2' : 'r-pos-3');
+                let iconoMedalla = i===0 ? '<i class="fa-solid fa-crown"></i>' : '<i class="fa-solid fa-medal"></i>';
+                let html = `
+                    <div class="r-item ${claseRenglon}">
+                        <div class="r-left">
+                            <div class="r-medal">${iconoMedalla}</div>
+                            <div class="r-info">
+                                <h5>${elemento.name}</h5>
+                            </div>
+                        </div>
+                        <div class="r-right">
+                            <span class="r-val">${prefijo}${elemento[clave]}</span>
+                            <span class="r-rank-num">#${i+1}</span>
+                        </div>
+                    </div>
+                `;
+                el.insertAdjacentHTML('beforeend', html);
+            });
+        }
+
+        function calcularTotalesRendimiento() {
+            const bd = obtenerDB();
+            let completados = 0; let total = 0;
+            const idsClases = Object.keys(bd);
+            idsClases.forEach(idClase => {
+                bd[idClase].forEach(w => {
+                    total += 1;
+                    if(w && w.filled) completados += 1;
+                });
+            });
+            return { completados, total };
+        }
+
+        function actualizarRendimiento(datos) {
+            const t = calcularTotalesRendimiento();
+            const pct = t.total ? Math.round((t.completados / t.total) * 100) : 0;
+            const interno = document.getElementById('perf-inner');
+            const texto = document.getElementById('perf-text');
+            if(interno) interno.style.width = pct + '%';
+            if(texto) texto.innerText = pct + '% completado';
+        }
+
+        function abrirPantallaCompletaTarjeta(btn) {
+            const tarjeta = btn.closest('.chart-card, .rank-box, .performance-card');
+            if(!tarjeta) return;
+            if(!tarjeta.querySelector('.full-card-close')) {
+                const cb = document.createElement('button');
+                cb.className = 'full-card-close'; cb.innerHTML = '<i class="fa-solid fa-xmark"></i>';
+                cb.onclick = () => cerrarTarjetaPantalla(tarjeta);
+                tarjeta.appendChild(cb);
+            }
+            tarjeta.classList.add('full-card-active');
+            if(tarjeta.requestFullscreen) {
+                tarjeta.requestFullscreen().catch(()=>{});
+            }
+        }
+
+        function alternarPantallaCompletaElemento(elemento) {
+            if(!elemento) return;
+            if(elemento.classList.contains('full-card-active')) {
+                cerrarTarjetaPantalla(elemento);
+            } else {
+                if(!elemento.querySelector('.full-card-close')) {
+                    const cb = document.createElement('button');
+                    cb.className = 'full-card-close'; cb.innerHTML = '<i class="fa-solid fa-xmark"></i>';
+                    cb.onclick = () => cerrarTarjetaPantalla(elemento);
+                    elemento.appendChild(cb);
+                }
+                elemento.classList.add('full-card-active');
+                if(elemento.requestFullscreen) elemento.requestFullscreen().catch(()=>{});
+            }
+        }
+
+        function cerrarTarjetaPantalla(tarjeta) {
+            if(!tarjeta) return;
+            tarjeta.classList.remove('full-card-active');
+            const cb = tarjeta.querySelector('.full-card-close');
+            if(cb) cb.remove();
+            if(document.fullscreenElement) {
+                document.exitFullscreen().catch(()=>{});
+            }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if(e.key === 'Escape') {
+                document.querySelectorAll('.full-card-active').forEach(c=>cerrarTarjetaPantalla(c));
+            }
+        });
+    </script>
+
+    <!-- Firebase (compat) - complete your config in the window.firebaseConfig object below -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
+    <script>
+        window.firebaseConfig = window.firebaseConfig || {
+            apiKey: "YOUR_API_KEY",
+            authDomain: "YOUR_AUTH_DOMAIN",
+            projectId: "YOUR_PROJECT_ID",
+            storageBucket: "YOUR_STORAGE_BUCKET",
+            messagingSenderId: "YOUR_SENDER_ID",
+            appId: "YOUR_APP_ID"
+        };
+
+        let firebaseInitialized = false;
+        let currentUser = null;
+        let auth = null;
+        let db = null;
+
+        async function initFirebase() {
+            if (window.firebase && !firebaseInitialized) {
+                try {
+                    firebase.initializeApp(window.firebaseConfig);
+                    auth = firebase.auth();
+                    // Persist session across tabs and browser restarts
+                    try { await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL); } catch(e){ console.warn('No se pudo establecer persistencia:', e); }
+                    db = firebase.firestore();
+                    auth.onAuthStateChanged(async (user) => {
+                        currentUser = user;
+                        window.currentUser = user;
+                        updateAuthUI();
+                        if (user) await loadTrimestralData(user.uid);
+                    });
+                    firebaseInitialized = true;
+                } catch (e) {
+                    console.error('Error al inicializar Firebase:', e);
+                }
+            } else {
+                updateAuthUI();
+            }
+        }
+
+        function updateAuthUI() {
+            const area = document.getElementById('auth-area');
+            if (!area) return;
+            area.innerHTML = '';
+            if (currentUser) {
+                const img = currentUser.photoURL ? `<img src="${currentUser.photoURL}" style="width:36px;height:36px;border-radius:50%;object-fit:cover;" alt="avatar">` : '';
+                area.innerHTML = `<div style="display:flex;gap:10px;align-items:center"><div style="font-weight:700">${currentUser.displayName || currentUser.email}</div>${img}<button class="btn" onclick="signOutUser()" style="background:#ef4444;padding:8px 12px"><i class="fa-solid fa-right-from-bracket"></i> Cerrar</button></div>`;
+            } else {
+                area.innerHTML = `<button class="btn" onclick="signInWithGoogle()" id="btn-signin" style="background:#fff;color:#111;border:1px solid #e5e7eb"><i class="fa-brands fa-google"></i> Iniciar con Google</button>`;
+            }
+        }
+
+        async function signInWithGoogle() {
+            if (!auth) return alert('Firebase no está inicializado.');
+            const provider = new firebase.auth.GoogleAuthProvider();
+            try {
+                await auth.signInWithPopup(provider);
+                mostrarNotificacionExito('Sesión iniciada');
+            } catch (err) {
+                console.error(err);
+                alert('Error al iniciar sesión: ' + err.message);
+            }
+        }
+
+        async function signOutUser() {
+            if (!auth) return;
+            await auth.signOut();
+            mostrarNotificacionExito('Sesión cerrada');
+        }
+
+        async function loadTrimestralData(uid) {
+            if (!db) return;
+            try {
+                const docRef = db.collection('users').doc(uid);
+                const snap = await docRef.get();
+                if (snap.exists) {
+                    const data = snap.data();
+                    if (data.trimestral) {
+                        localStorage.setItem('escuelita_data_trimestral', JSON.stringify(data.trimestral));
+                        mostrarNotificacionExito('Datos trimestrales cargados desde tu cuenta');
+                        cargarSelectoClases();
+                        cargarDatosClase();
+                        actualizarRankings();
+                    } else {
+                        // subir locales si no existe
+                        const bd = JSON.parse(localStorage.getItem('escuelita_data_trimestral') || '{}');
+                        if (Object.keys(bd).length) await saveTrimestralData(uid);
+                    }
+                } else {
+                    const bd = JSON.parse(localStorage.getItem('escuelita_data_trimestral') || '{}');
+                    if (Object.keys(bd).length) await saveTrimestralData(uid);
+                }
+            } catch (err) {
+                console.error('Error al cargar datos trimestrales:', err);
+            }
+        }
+
+        async function saveTrimestralData(uid) {
+            if (!db) return;
+            try {
+                const bd = JSON.parse(localStorage.getItem('escuelita_data_trimestral') || '{}');
+                await db.collection('users').doc(uid).set({ trimestral: bd }, { merge: true });
+                mostrarNotificacionExito('Datos trimestrales sincronizados');
+            } catch (err) {
+                console.error('Error al guardar datos trimestrales:', err);
+            }
+        }
+    </script>
+</body>
+</html>

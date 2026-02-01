@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Escuelita Bíblica - Dashboard Pro</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+    <header class="main-header">
+        <div class="header-left">
+            <div class="calendar-wrapper">
+                <div class="calendar-input" id="calendar-trigger" onclick="alternarCalendario()">
+                    <i class="fa-regular fa-calendar"></i>
+                    <span id="selected-date">Seleccionar Sábado</span>
+                </div>
+                <div class="calendar-popup" id="calendar-popup">
+                    <div class="calendar-header">
+                        <button class="calendar-nav" onclick="mesAnterior()"><i class="fa-solid fa-chevron-left"></i></button>
+                        <h3 id="calendar-month-year"></h3>
+                        <button class="calendar-nav" onclick="proximoMes()"><i class="fa-solid fa-chevron-right"></i></button>
+                    </div>
+                    <div class="weekdays">
+                        <div class="weekday">Dom</div>
+                        <div class="weekday">Lun</div>
+                        <div class="weekday">Mar</div>
+                        <div class="weekday">Mié</div>
+                        <div class="weekday">Jue</div>
+                        <div class="weekday">Vie</div>
+                        <div class="weekday">Sab</div>
+                    </div>
+                    <div class="dates" id="calendar-dates"></div>
+                    <div class="calendar-close">
+                        <button onclick="alternarCalendario()">Cerrar</button>
+                    </div>
+                </div>
+            </div>
+            <div class="logo-circle"><i class="fa-solid fa-church"></i></div>
+            <div>
+                <h1>Escuelita Bíblica</h1>
+                <p>Sistema de Reportes Semanales</p>
+            </div>
+        </div>
+        <div class="header-right">
+            <div id="auth-area" style="display:flex;gap:12px;align-items:center;"></div>
+        </div>
+    </header>
+
+    <div class="main-container">
+        <div class="top-actions">
+            <a href="trimestral.html" class="btn" style="background-color: #6366f1; text-decoration: none;">
+                <i class="fa-solid fa-chart-simple"></i> Ver Reporte Trimestral
+            </a>
+
+            <button class="btn btn-green" onclick="agregarNuevaClase()">
+                <i class="fa-solid fa-plus"></i> Agregar Nueva Clase
+            </button>
+        </div>
+
+        <h2 class="section-title"><i class="fa-solid fa-chart-line"></i> Resumen Global <span id="lbl-current-date" class="date-muted"></span></h2>
+        <div class="summary-grid">
+            <div class="card sm-card">
+                <div class="icon-sq blue"><i class="fa-solid fa-users"></i></div>
+                <div class="sm-info"><h3 id="gl-members">0</h3><p>Total Miembros</p></div>
+            </div>
+            <div class="card sm-card">
+                <div class="icon-sq green"><i class="fa-solid fa-dollar-sign"></i></div>
+                <div class="sm-info"><h3 id="gl-offering">$0</h3><p>Ofrenda Total</p></div>
+            </div>
+            <div class="card sm-card">
+                <div class="icon-sq purple"><i class="fa-solid fa-chart-simple"></i></div>
+                <div class="sm-info"><h3 id="gl-attendance">0%</h3><p>Asistencia Promedio</p></div>
+            </div>
+            <div class="card sm-card">
+                <div class="icon-sq orange"><i class="fa-solid fa-book-open"></i></div>
+                <div class="sm-info"><h3 id="gl-study">0</h3><p>Miembros Estudiando</p></div>
+            </div>
+            <div class="card sm-card">
+                <div class="icon-sq pink"><i class="fa-solid fa-ribbon"></i></div>
+                <div class="sm-info"><h3 id="gl-verses">0</h3><p>Versículos Memorizados</p></div>
+            </div>
+            <div class="card sm-card">
+                <div class="icon-sq indigo"><i class="fa-solid fa-bullseye"></i></div>
+                <div class="sm-info"><h3 id="gl-goals">0/0</h3><p>Clases con Meta Cumplida</p></div>
+            </div>
+        </div>
+
+        <h2 class="section-title report-title">
+            <div class="title-left"><i class="fa-solid fa-layer-group"></i> Reporte por Clases</div>
+        </h2>
+        <div id="classes-container" class="classes-grid"></div>
+
+        <div class="ranking-section">
+            <div class="rank-header-center">
+                <div class="rank-icon-main"><i class="fa-solid fa-crown"></i></div>
+                <h2>Ranking y Comparación</h2>
+                <p>Reconocimiento a las clases más destacadas de la semana</p>
+                <div class="rank-underline"></div>
+            </div>
+
+            <div class="ranking-grid">
+                <div class="card rank-box">
+                    <div class="rb-header">
+                        <div class="rb-icon bg-blue"><i class="fa-solid fa-chart-line"></i></div>
+                        <div>
+                            <h4>Mejor Asistencia</h4>
+                            <span>Top 3 de la semana</span>
+                        </div>
+                    </div>
+                    <div id="rank-list-att" class="rb-list"></div>
+                </div>
+
+                <div class="card rank-box">
+                    <div class="rb-header">
+                        <div class="rb-icon bg-green"><i class="fa-solid fa-dollar-sign"></i></div>
+                        <div>
+                            <h4>Mayor Ofrenda</h4>
+                            <span>Top 3 de la semana</span>
+                        </div>
+                    </div>
+                    <div id="rank-list-off" class="rb-list"></div>
+                </div>
+
+                <div class="card rank-box">
+                    <div class="rb-header">
+                        <div class="rb-icon bg-orange"><i class="fa-solid fa-book-open"></i></div>
+                        <div>
+                            <h4>Mejor Estudio Diario</h4>
+                            <span>Top 3 de la semana</span>
+                        </div>
+                    </div>
+                    <div id="rank-list-std" class="rb-list"></div>
+                </div>
+
+                <div class="card rank-box">
+                    <div class="rb-header">
+                        <div class="rb-icon bg-pink"><i class="fa-solid fa-ribbon"></i></div>
+                        <div>
+                            <h4>Versículos Memorizados</h4>
+                            <span>Top 3 de la semana</span>
+                        </div>
+                    </div>
+                    <div id="rank-list-ver" class="rb-list"></div>
+                </div>
+            </div>
+        </div>
+
+        <footer class="footer-section">
+            <div class="footer-content">
+                <p><i class="fa-solid fa-heart"></i> Diseñado con amor para el beneficio de la iglesia</p>
+                <p class="footer-subtitle">Que Dios bendiga a nuestras comunidades y nos guíe en el camino de la fe
+                </p>
+                <p class="footer-subtitle"> Hecho por Gama γ </p>
+            </div>
+        </footer>
+    </div>
+
+    <div class="modal-overlay" id="modal-add-class">
+        <div class="modal-content">
+            <button class="modal-close" onclick="cerrarModalAgregarClase()"><i class="fa-solid fa-times"></i></button>
+            <div class="modal-header">
+                <div class="modal-icon"><i class="fa-solid fa-plus"></i></div>
+                <h2>Nueva Clase</h2>
+                <p>Crea una nueva clase para hacer seguimiento</p>
+            </div>
+            <div class="modal-body">
+                <div class="modal-group">
+                    <label><i class="fa-solid fa-book"></i> Nombre de la Clase</label>
+                    <input type="text" class="in-class-name" placeholder="" maxlength="50">
+                </div>
+                <div class="modal-group">
+                    <label><i class="fa-solid fa-users"></i> Miembros Aproximados</label>
+                    <input type="number" class="in-class-members" value="0" min="0">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-modal-cancel" onclick="cerrarModalAgregarClase()">Cancelar</button>
+                <button class="btn-modal-save" onclick="guardarNuevaClase()"><i class="fa-solid fa-check"></i> Crear Clase</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modal-delete-class">
+        <div class="modal-content modal-delete">
+            <div class="modal-header delete-header">
+                <div class="modal-icon delete-icon"><i class="fa-solid fa-trash"></i></div>
+                <h2>Eliminar Clase</h2>
+                <p>¿Estás seguro que quieres eliminar esta clase?</p>
+            </div>
+            <div class="modal-body">
+                <p class="delete-warning"><i class="fa-solid fa-exclamation-triangle"></i> Se eliminarán todos los datos asociados a esta clase</p>
+                <p id="modal-delete-class-name" style="font-weight: 700; color: #7c3aed; margin-top: 12px;"></p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-modal-cancel" onclick="cerrarModalEliminar()">Cancelar</button>
+                <button class="btn-modal-delete" onclick="confirmarEliminarClase()"><i class="fa-solid fa-trash"></i> Eliminar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="notificacion-exito" class="notificacion-exito">
+        <div class="notif-content">
+            <i class="fa-solid fa-check-circle"></i>
+            <span id="notif-mensaje">¡Listo!</span>
+        </div>
+    </div>
+
+    <!-- Firebase (compat) - complete your config in the window.firebaseConfig object below -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
+    <script>
+        // Sustituye estos valores por los de tu proyecto Firebase (puedes dejarlos visibles aquí o cargarlos de forma segura en el servidor)
+        window.firebaseConfig = window.firebaseConfig || {
+            apiKey: "YOUR_API_KEY",
+            authDomain: "YOUR_AUTH_DOMAIN",
+            projectId: "YOUR_PROJECT_ID",
+            storageBucket: "YOUR_STORAGE_BUCKET",
+            messagingSenderId: "YOUR_SENDER_ID",
+            appId: "YOUR_APP_ID"
+        };
+    </script>
+    <script src="script.js"></script>
+</body>
+</html>
